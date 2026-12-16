@@ -1,0 +1,30 @@
+name: Tutor watch
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tutor-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check channel
+        run: python3 monitor.py
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+      - name: Save progress
+        run: |
+          git config user.name "tutor-bot"
+          git config user.email "tutor-bot@users.noreply.github.com"
+          git add last_id.txt
+          git diff --cached --quiet || (git commit -m "update last id" && git push)
